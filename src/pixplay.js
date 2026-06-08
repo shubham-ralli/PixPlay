@@ -57,6 +57,8 @@
   var ICONS = {
     play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
     pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>',
+    rewind: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2.2a.6.6 0 0 0-1-.44L6.8 5.3a.7.7 0 0 0 0 1.06l4.2 3.55a.6.6 0 0 0 1-.45V6.6A6.4 6.4 0 1 1 5.6 13a.95.95 0 0 0-1.9.1A8.3 8.3 0 1 0 12 5z"/><text x="12.5" y="16.5" font-size="8" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui,sans-serif">10</text></svg>',
+    forward: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2.2a.6.6 0 0 1 1-.44l4.2 3.54a.7.7 0 0 1 0 1.06l-4.2 3.55a.6.6 0 0 1-1-.45V6.6A6.4 6.4 0 1 0 18.4 13a.95.95 0 0 1 1.9.1A8.3 8.3 0 1 1 12 5z"/><text x="11.5" y="16.5" font-size="8" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui,sans-serif">10</text></svg>',
     volume: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>',
     muted: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm16.5 3 2.3-2.3-1.2-1.2-2.3 2.3-2.3-2.3-1.2 1.2 2.3 2.3-2.3 2.3 1.2 1.2 2.3-2.3 2.3 2.3 1.2-1.2z"/></svg>',
     settings: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.8 7.8 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-1.7-1l-.4-2.6H10.9l-.4 2.6c-.6.2-1.2.6-1.7 1l-2.4-1-2 3.4L4.4 11a7.8 7.8 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.8 1.7 1l.4 2.6h4.2l.4-2.6c.6-.2 1.2-.6 1.7-1l2.4 1 2-3.4-2-1.6zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>',
@@ -96,13 +98,15 @@
       {
         controls: [
           'play',
-          'progress',
+          'rewind',
+          'forward',
           'current-time',
+          'progress',
           'duration',
+          'settings',
+          'captions',
           'mute',
           'volume',
-          'captions',
-          'settings',
           'pip',
           'download',
           'fullscreen'
@@ -183,6 +187,20 @@
         b.addEventListener('click', this.togglePlay.bind(this));
         this._playBtn = b;
         return b;
+      }
+      case 'rewind': {
+        var rw = iconBtn('rewind', 'Rewind 10 seconds');
+        rw.addEventListener('click', function () {
+          self.rewind(10);
+        });
+        return rw;
+      }
+      case 'forward': {
+        var fw = iconBtn('forward', 'Forward 10 seconds');
+        fw.addEventListener('click', function () {
+          self.forward(10);
+        });
+        return fw;
       }
       case 'progress': {
         var wrap = createEl('div', { class: 'pixplay__progress' });
@@ -289,9 +307,14 @@
   PixPlay.prototype._buildSettings = function () {
     var self = this;
     var wrap = createEl('div', { class: 'pixplay__menu-wrap' });
-    var btn = iconBtn('settings', 'Settings');
-    btn.setAttribute('aria-haspopup', 'true');
-    btn.setAttribute('aria-expanded', 'false');
+    var btn = createEl('button', {
+      type: 'button',
+      class: 'pixplay__control pixplay__speed',
+      'aria-label': 'Playback speed',
+      'aria-haspopup': 'true',
+      'aria-expanded': 'false',
+      text: '1×'
+    });
 
     var menu = createEl('div', {
       class: 'pixplay__menu',
@@ -460,6 +483,7 @@
   PixPlay.prototype._updateRateUI = function () {
     if (!this._menu) return;
     var rate = this.media.playbackRate;
+    if (this._menuBtn) this._menuBtn.textContent = rate + '×';
     this._menu
       .querySelectorAll('[data-rate]')
       .forEach(function (item) {
