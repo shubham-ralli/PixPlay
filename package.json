@@ -1,0 +1,36 @@
+{
+  "name": "pixplay",
+  "version": "1.0.0",
+  "description": "Lightweight, dependency-free HTML5 video & audio player.",
+  "main": "src/pixplay.js",
+  "style": "src/pixplay.css",
+  "files": [
+    "src/",
+    "dist/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node build.js",
+    "start": "python3 -m http.server 8080"
+  },
+  "keywords": [
+    "video",
+    "audio",
+    "player",
+    "media",
+    "html5",
+    "plyr",
+    "vanilla-js",
+    "no-dependencies"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": ""
+  },
+  "devDependencies": {
+    "terser": "^5.0.0",
+    "clean-css-cli": "^5.0.0"
+  }
+}

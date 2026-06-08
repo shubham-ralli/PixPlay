@@ -1,0 +1,347 @@
+/*!
+ * PixPlay — styles. MIT License.
+ * Theme via CSS custom properties (override on .pixplay or :root).
+ */
+
+.pixplay {
+  /* ---- Theme tokens ---- */
+  --pixplay-color-main: #00b3ff;
+  --pixplay-color-bg: #000;
+  --pixplay-controls-bg: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
+  --pixplay-control-color: #fff;
+  --pixplay-control-color-hover: var(--pixplay-color-main);
+  --pixplay-track-bg: rgba(255, 255, 255, 0.25);
+  --pixplay-buffer-bg: rgba(255, 255, 255, 0.4);
+  --pixplay-menu-bg: rgba(28, 28, 30, 0.96);
+  --pixplay-menu-color: #fff;
+  --pixplay-radius: 8px;
+  --pixplay-control-size: 32px;
+  --pixplay-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  position: relative;
+  display: block;
+  width: 100%;
+  font-family: var(--pixplay-font);
+  background: var(--pixplay-color-bg);
+  border-radius: var(--pixplay-radius);
+  overflow: hidden;
+  outline: none;
+  color: var(--pixplay-control-color);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pixplay:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pixplay-color-main) 60%, transparent);
+}
+
+.pixplay--audio {
+  background: var(--pixplay-menu-bg);
+  border-radius: var(--pixplay-radius);
+}
+
+.pixplay video {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: pointer;
+}
+
+.pixplay audio {
+  display: none;
+}
+
+/* ---- Loading spinner ---- */
+.pixplay--loading::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-top-color: var(--pixplay-color-main);
+  border-radius: 50%;
+  animation: pixplay-spin 0.8s linear infinite;
+  pointer-events: none;
+}
+@keyframes pixplay-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- Big center play ---- */
+.pixplay__big-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 72px;
+  height: 72px;
+  border: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--pixplay-color-main) 90%, transparent);
+  color: #fff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: opacity 0.2s, transform 0.2s, background 0.2s;
+  z-index: 3;
+}
+.pixplay__big-play svg {
+  width: 38px;
+  height: 38px;
+  fill: currentColor;
+  margin-left: 3px;
+}
+.pixplay__big-play:hover {
+  transform: translate(-50%, -50%) scale(1.06);
+}
+.pixplay--playing .pixplay__big-play {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.8);
+}
+
+/* ---- Controls bar ---- */
+.pixplay__controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 28px 12px 10px;
+  background: var(--pixplay-controls-bg);
+  z-index: 4;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.pixplay--audio .pixplay__controls {
+  position: relative;
+  padding: 10px 14px;
+  background: none;
+}
+
+.pixplay--hide-controls .pixplay__controls {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+}
+.pixplay--hide-controls video {
+  cursor: none;
+}
+
+/* ---- Buttons ---- */
+.pixplay__control {
+  display: inline-grid;
+  place-items: center;
+  width: var(--pixplay-control-size);
+  height: var(--pixplay-control-size);
+  flex: 0 0 auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--pixplay-control-color);
+  cursor: pointer;
+  border-radius: 6px;
+  transition: color 0.15s, background 0.15s;
+  text-decoration: none;
+}
+.pixplay__control svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+.pixplay__control:hover,
+.pixplay__control:focus-visible {
+  color: var(--pixplay-control-color-hover);
+  background: rgba(255, 255, 255, 0.1);
+  outline: none;
+}
+.pixplay__control.is-active {
+  color: var(--pixplay-color-main);
+}
+
+/* ---- Time ---- */
+.pixplay__time {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--pixplay-control-color);
+  padding: 0 2px;
+  min-width: 36px;
+  text-align: center;
+  user-select: none;
+}
+.pixplay__time--duration {
+  opacity: 0.85;
+}
+
+/* ---- Progress / seek ---- */
+.pixplay__progress {
+  position: relative;
+  flex: 1 1 auto;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  margin: 0 4px;
+}
+.pixplay__buffer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 100%;
+  height: 5px;
+  border: none;
+  border-radius: 3px;
+  background: var(--pixplay-track-bg);
+  appearance: none;
+  -webkit-appearance: none;
+  overflow: hidden;
+}
+.pixplay__buffer::-webkit-progress-bar {
+  background: var(--pixplay-track-bg);
+}
+.pixplay__buffer::-webkit-progress-value {
+  background: var(--pixplay-buffer-bg);
+}
+.pixplay__buffer::-moz-progress-bar {
+  background: var(--pixplay-buffer-bg);
+}
+
+/* range seek (transparent track, custom fill via gradient) */
+.pixplay__seek,
+.pixplay__volume {
+  position: relative;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 5px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 2;
+}
+.pixplay__seek {
+  --pixplay-played: 0%;
+  background: linear-gradient(
+    to right,
+    var(--pixplay-color-main) var(--pixplay-played),
+    transparent var(--pixplay-played)
+  );
+  border-radius: 3px;
+}
+.pixplay__volume {
+  flex: 0 0 80px;
+  width: 80px;
+  height: 5px;
+  border-radius: 3px;
+  background: linear-gradient(
+    to right,
+    var(--pixplay-color-main) calc(var(--vol, 1) * 100%),
+    var(--pixplay-track-bg) calc(var(--vol, 1) * 100%)
+  );
+}
+
+/* thumbs */
+.pixplay__seek::-webkit-slider-thumb,
+.pixplay__volume::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #fff;
+  border: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+.pixplay__seek::-moz-range-thumb,
+.pixplay__volume::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #fff;
+  border: none;
+  cursor: pointer;
+}
+.pixplay__seek:hover::-webkit-slider-thumb,
+.pixplay__volume:hover::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+
+/* ---- Settings menu ---- */
+.pixplay__menu-wrap {
+  position: relative;
+  flex: 0 0 auto;
+}
+.pixplay__menu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 0;
+  min-width: 140px;
+  padding: 6px;
+  background: var(--pixplay-menu-bg);
+  color: var(--pixplay-menu-color);
+  border-radius: var(--pixplay-radius);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+  z-index: 10;
+  font-size: 13px;
+}
+.pixplay__menu[hidden] {
+  display: none;
+}
+.pixplay__menu-head {
+  font-weight: 600;
+  opacity: 0.7;
+  padding: 6px 10px 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.pixplay__menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 7px 10px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  border-radius: 5px;
+  cursor: pointer;
+  font: inherit;
+}
+.pixplay__menu-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.pixplay__menu-item.is-active {
+  color: var(--pixplay-color-main);
+}
+.pixplay__menu-item.is-active::after {
+  content: "✓";
+  font-size: 12px;
+}
+
+/* ---- Captions positioning ---- */
+.pixplay video::cue {
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-family: var(--pixplay-font);
+}
+
+/* small screens */
+@media (max-width: 480px) {
+  .pixplay__volume {
+    display: none;
+  }
+  .pixplay__time--duration {
+    display: none;
+  }
+}
