@@ -38,7 +38,14 @@
 
     /* example: custom theme */
     .theme-purple {
-      --pixplay-color-main: #8b5cf6;
+      --pixplay-accent: #8b5cf6;
+      --pixplay-fill: #8b5cf6;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
     }
   </style>
 </head>
@@ -49,10 +56,15 @@
 
   <section>
     <h2>Video</h2>
-    <video id="vid" playsinline crossorigin poster="">
-      <source src="https://cdn.plyr.io/static/demo/View_From_A_Blue_Moon_Trailer-576p.mp4" type="video/mp4" />
-      <track kind="captions" label="English" srclang="en" src="" default />
+    <video id="vid" playsinline poster="https://www.socialpilot.co/wp-content/uploads/2025/06/video-frame.webp">
+      <source src="https://cdn.plyr.io/static/demo/View_From_A_Blue_Moon_Trailer-720p.mp4" type="video/mp4"
+        size="720" />
+      <source src="https://cdn.plyr.io/static/demo/View_From_A_Blue_Moon_Trailer-1080p.mp4" type="video/mp4"
+        size="1080" />
+      <source src="https://cdn.plyr.io/static/demo/View_From_A_Blue_Moon_Trailer-576p.mp4" type="video/mp4"
+        size="576" />
     </video>
+    <p>Quality menu (gear), resume on reload, and <code>?</code> for keyboard help.</p>
   </section>
 
   <section>
@@ -66,17 +78,103 @@
 
   <section>
     <h2>Custom theme</h2>
-    <video id="vid2" class="theme-purple" playsinline crossorigin>
+    <video id="vid2" class="theme-purple" playsinline
+      poster="https://cdn.plyr.io/static/demo/View_From_A_Blue_Moon_Trailer-HD.jpg">
       <source src="https://cdn.plyr.io/static/demo/View_From_A_Blue_Moon_Trailer-576p.mp4" type="video/mp4" />
     </video>
-    <p>Override <code>--pixplay-color-main</code> to recolor.</p>
+    <p>Override <code>--pixplay-accent</code> and <code>--pixplay-fill</code> to recolor.</p>
+  </section>
+
+  <section>
+    <h2>Chapters / markers + minimal theme</h2>
+    <video id="vidChapters" playsinline poster="https://cdn.plyr.io/static/demo/View_From_A_Blue_Moon_Trailer-HD.jpg">
+      <source src="https://cdn.plyr.io/static/demo/View_From_A_Blue_Moon_Trailer-576p.mp4" type="video/mp4" />
+    </video>
+    <p>Markers show on the seek bar; hover to see chapter labels. <code>theme: 'minimal'</code>.</p>
+  </section>
+
+  <section>
+    <h2>Playlist (prev / next, auto-advance) + light theme</h2>
+    <video id="vidPlaylist" playsinline></video>
+    <p>Queue of sources with <code>previous</code>/<code>next</code> controls. <code>theme: 'light'</code>.</p>
+  </section>
+
+  <section>
+    <h2>Lazy facade (poster only until clicked)</h2>
+    <video id="vidLazy" playsinline poster="https://cdn.plyr.io/static/demo/View_From_A_Blue_Moon_Trailer-HD.jpg">
+      <source src="https://cdn.plyr.io/static/demo/View_From_A_Blue_Moon_Trailer-576p.mp4" type="video/mp4" />
+    </video>
+    <p>No media request until the play button is clicked — great for pages with many embeds.</p>
+  </section>
+
+  <section>
+    <h2>YouTube embed</h2>
+    <div data-pixplay-provider="youtube" data-pixplay-embed-id="ZuoKFpUDeUg"></div>
+    <p>
+      Use a <code>&lt;div data-pixplay-provider="youtube" data-pixplay-embed-id="…"&gt;</code>
+      (<code>data-plyr-*</code> also works). Shows the thumbnail until clicked, then the
+      iframe loads and PixPlay's controls drive it. Works by id or class, many per page.
+    </p>
+  </section>
+
+  <section>
+    <h2>Multiple players via class</h2>
+    <p>
+      Add class <code>pixplay-player</code> (or a <code>data-pixplay</code> attribute) — they
+      auto-initialise on page load. No JS needed.
+    </p>
+    <div class="grid">
+      <video class="pixplay-player" playsinline
+        poster="https://cdn.plyr.io/static/demo/View_From_A_Blue_Moon_Trailer-HD.jpg">
+        <source src="https://cdn.plyr.io/static/demo/View_From_A_Blue_Moon_Trailer-576p.mp4" type="video/mp4" />
+      </video>
+      <video class="pixplay-player" data-pixplay='{"controls":["play","progress","mute","fullscreen"]}' playsinline>
+        <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"
+          type="video/mp4" />
+      </video>
+    </div>
   </section>
 
   <script src="src/pixplay.js"></script>
   <script>
-    var player = new PixPlay('#vid');
+    var player = new PixPlay('#vid', {
+      previewThumbnails: { src: 'https://cdn.plyr.io/static/demo/thumbs/100p.vtt' }
+    });
     new PixPlay('#aud');
     new PixPlay('#vid2');
+
+    // chapters / markers + minimal theme
+    new PixPlay('#vidChapters', {
+      theme: 'minimal',
+      markers: [
+        { time: 8, label: 'Intro' },
+        { time: 45, label: 'The Dive' },
+        { time: 90, label: 'Credits' }
+      ]
+    });
+
+    // playlist + light theme
+    new PixPlay('#vidPlaylist', {
+      theme: 'light',
+      controls: [
+        'previous', 'play', 'next', 'rewind', 'forward',
+        'current-time', 'progress', 'duration', 'mute', 'volume', 'fullscreen'
+      ],
+      playlist: [
+        {
+          src: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+          type: 'video/mp4',
+          poster: 'https://cdn.plyr.io/static/demo/View_From_A_Blue_Moon_Trailer-HD.jpg'
+        },
+        {
+          src: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
+          type: 'video/mp4'
+        }
+      ]
+    });
+
+    // lazy facade — builds + plays on first click
+    new PixPlay('#vidLazy', { lazy: true });
 
     // event API example
     player.on('ready', function () {

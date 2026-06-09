@@ -12,6 +12,7 @@
   ],
   "scripts": {
     "build": "node build.js",
+    "test": "node test/smoke.test.js",
     "start": "python3 -m http.server 8080"
   },
   "keywords": [
@@ -31,6 +32,7 @@
   },
   "devDependencies": {
     "terser": "^5.0.0",
-    "clean-css-cli": "^5.0.0"
+    "clean-css-cli": "^5.0.0",
+    "jsdom": "^24.0.0"
   }
 }
